@@ -1,24 +1,25 @@
-const express = require("express");
-const cors = require("cors");
 require("dotenv").config();
+
+const express = require("express");
+const connectDB = require("./config/db");
+const {notFound} = require("./middleware/notFoundMiddleware");
+const {errorHandler} = require("./middleware/errorMiddleware");
+
 
 const app = express();
 
-
-app.use(cors());
 app.use(express.json());
 
 
-app.get("/api/health", (req, res) => {
-    res.status(200).json({
-        success: true,
-        message: "Parlour & Boutique API is running!"
+app.use(notFound);
+app.use(errorHandler);
+
+const startServer = async () => {
+    await connectDB();
+
+    app.listen(process.env.PORT || 5000, () => {
+        console.log("Server running");
     });
-});
+};
 
-
-const PORT = process.env.PORT || 5000;
-
-app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
-});
+startServer();
